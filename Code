@@ -1,0 +1,223 @@
+# Student Performance Analyzer
+# A program to analyze student marks and performance
+# Created by: [Your Name]
+
+# Function to calculate average marks
+def calculate_average(marks_list):
+    total = 0
+    for mark in marks_list:
+        total = total + mark
+    average = total / len(marks_list)
+    return average
+
+# Function to find topper
+def find_topper(student_data):
+    highest_marks = 0
+    topper_name = ""
+    
+    for student in student_data:
+        name = student[0]
+        marks = student[1]
+        
+        if marks > highest_marks:
+            highest_marks = marks
+            topper_name = name
+    
+    return topper_name, highest_marks
+
+# Function to assign grade based on marks
+def assign_grade(marks):
+    if marks >= 90:
+        return "A+"
+    elif marks >= 80:
+        return "A"
+    elif marks >= 70:
+        return "B"
+    elif marks >= 60:
+        return "C"
+    elif marks >= 50:
+        return "D"
+    else:
+        return "F"
+
+# Function to count grade distribution
+def count_grades(student_data):
+    grade_count = {}
+    grade_count["A+"] = 0
+    grade_count["A"] = 0
+    grade_count["B"] = 0
+    grade_count["C"] = 0
+    grade_count["D"] = 0
+    grade_count["F"] = 0
+    
+    for student in student_data:
+        marks = student[1]
+        grade = assign_grade(marks)
+        grade_count[grade] = grade_count[grade] + 1
+    
+    return grade_count
+
+# Function to find weak performers
+def find_weak_students(student_data, pass_marks):
+    weak_students = []
+    
+    for student in student_data:
+        name = student[0]
+        marks = student[1]
+        
+        if marks < pass_marks:
+            weak_students.append([name, marks])
+    
+    return weak_students
+
+# Function to display student list
+def show_all_students(student_data):
+    print("\nSTUDENT LIST WITH GRADES:")
+    print("-" * 60)
+    print("Name                    Marks       Grade")
+    print("-" * 60)
+    
+    for student in student_data:
+        name = student[0]
+        marks = student[1]
+        grade = assign_grade(marks)
+        
+        # Format output nicely
+        spaces = " " * (24 - len(name))
+        print(name + spaces + str(marks) + "          " + grade)
+
+# Main program starts here
+print("=" * 60)
+print("         STUDENT PERFORMANCE ANALYZER")
+print("=" * 60)
+print()
+
+# Get number of students
+num_students = int(input("Enter number of students: "))
+
+# Store student data
+students = []
+
+# Get student details
+print("\nEnter student details:")
+print("-" * 60)
+
+for i in range(num_students):
+    print("\nStudent", i + 1)
+    name = input("  Name: ")
+    marks = int(input("  Marks (out of 100): "))
+    
+    # Add to list
+    students.append([name, marks])
+
+# Check if we have students
+if len(students) == 0:
+    print("\nNo student data entered!")
+else:
+    # Perform analysis
+    print("\n" + "=" * 60)
+    print("         PERFORMANCE ANALYSIS")
+    print("=" * 60)
+    
+    # Calculate class average
+    all_marks = []
+    for student in students:
+        all_marks.append(student[1])
+    
+    class_average = calculate_average(all_marks)
+    
+    print("\n1. CLASS STATISTICS:")
+    print("-" * 60)
+    print("Total Students:", len(students))
+    print("Class Average:", round(class_average, 2))
+    
+    # Find highest and lowest
+    highest = max(all_marks)
+    lowest = min(all_marks)
+    print("Highest Marks:", highest)
+    print("Lowest Marks:", lowest)
+    
+    # Find topper
+    print("\n2. TOP PERFORMER:")
+    print("-" * 60)
+    topper, top_marks = find_topper(students)
+    print("Topper:", topper)
+    print("Marks:", top_marks)
+    print("Grade:", assign_grade(top_marks))
+    
+    # Grade distribution
+    print("\n3. GRADE DISTRIBUTION:")
+    print("-" * 60)
+    grades = count_grades(students)
+    
+    for grade in grades:
+        count = grades[grade]
+        print(grade + ":", count, "students")
+    
+    # Find weak performers
+    print("\n4. WEAK PERFORMERS (Below 50):")
+    print("-" * 60)
+    weak = find_weak_students(students, 50)
+    
+    if len(weak) > 0:
+        print("Total weak performers:", len(weak))
+        print("\nList of weak performers:")
+        for student in weak:
+            print("  -", student[0], ":", student[1], "marks")
+    else:
+        print("No weak performers! All students passed.")
+    
+    # Show all students with grades
+    show_all_students(students)
+    
+    # Save option
+    print("\n" + "=" * 60)
+    save_choice = input("\nDo you want to save this report? (yes/no): ")
+    
+    if save_choice.lower() == "yes" or save_choice.lower() == "y":
+        filename = input("Enter filename: ")
+        filename = filename + ".txt"
+        
+        # Write to file
+        file = open(filename, 'w')
+        
+        file.write("STUDENT PERFORMANCE REPORT\n")
+        file.write("=" * 60 + "\n\n")
+        
+        file.write("CLASS STATISTICS:\n")
+        file.write("-" * 60 + "\n")
+        file.write("Total Students: " + str(len(students)) + "\n")
+        file.write("Class Average: " + str(round(class_average, 2)) + "\n")
+        file.write("Highest Marks: " + str(highest) + "\n")
+        file.write("Lowest Marks: " + str(lowest) + "\n\n")
+        
+        file.write("TOP PERFORMER:\n")
+        file.write("-" * 60 + "\n")
+        file.write("Name: " + topper + "\n")
+        file.write("Marks: " + str(top_marks) + "\n")
+        file.write("Grade: " + assign_grade(top_marks) + "\n\n")
+        
+        file.write("GRADE DISTRIBUTION:\n")
+        file.write("-" * 60 + "\n")
+        for grade in grades:
+            file.write(grade + ": " + str(grades[grade]) + " students\n")
+        
+        file.write("\nWEAK PERFORMERS:\n")
+        file.write("-" * 60 + "\n")
+        if len(weak) > 0:
+            for student in weak:
+                file.write(student[0] + ": " + str(student[1]) + " marks\n")
+        else:
+            file.write("None\n")
+        
+        file.write("\nSTUDENT LIST:\n")
+        file.write("-" * 60 + "\n")
+        for student in students:
+            file.write(student[0] + ": " + str(student[1]) + " marks - Grade " + assign_grade(student[1]) + "\n")
+        
+        file.close()
+        
+        print("\nReport saved as '" + filename + "'")
+    
+    print("\nThank you for using Student Performance Analyzer!")
+    print("=" * 60)
